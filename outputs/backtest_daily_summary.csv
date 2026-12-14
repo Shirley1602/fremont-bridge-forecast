@@ -1,6 +1,6 @@
 model,MAE,RMSE,MAPE_%,Bias,MAE vs naive
 Ridge (log),589.762,808.783,22.137,-3.263,0.764
-Ensemble (Ridge + GB),597.748,803.766,21.845,-28.202,0.774
-Gradient boosting (log),646.33,859.591,23.165,-53.142,0.837
+Ensemble (Ridge + GB),595.51,801.959,21.737,-29.143,0.771
+Gradient boosting (log),639.942,851.024,22.838,-55.023,0.829
 Median of last 4 same weekdays,650.355,868.117,25.699,42.056,0.842
 Seasonal naive (t-7),772.041,1047.44,29.731,-0.86,1.0

@@ -1,7 +1,8 @@
-pandas>=2.2
-numpy>=1.26
-scikit-learn>=1.4
+# Exact versions used for the submitted results (gradient boosting can vary slightly across versions)
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
 matplotlib>=3.8
 holidays>=0.50
-pytest>=7.0      # tests only
-statsmodels>=0.14  # src/compare_classical.py only
+pytest>=7.0         # tests only
+statsmodels>=0.14   # src/compare_classical.py only

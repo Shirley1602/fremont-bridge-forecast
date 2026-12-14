@@ -74,7 +74,7 @@ reports/      Task 1 and Task 2 reports (Markdown + PDF)
 run_all.py    one command reproduces everything
 ```
 
-All randomness is seeded (`random_state=0`), so results reproduce exactly.
+All randomness is seeded (`random_state=0`). **Reproducibility note:** Ridge results are identical on any machine. Gradient boosting can differ slightly between library versions: a run on a second laptop gave an ensemble MAE of 598 instead of 596 and moved single-day forecasts by up to ~4%, with the same conclusions. The committed `outputs/` and `figures/` match the reports, and `requirements.txt` pins the exact versions used.
 
 ## Tests
 
