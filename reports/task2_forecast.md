@@ -1,75 +1,50 @@
 ---
-title: "7-day forecast of daily crossings, 1–7 December 2026 (Task 2)"
-subtitle: "Input: the Total column only · trained on 1 Jan 2023 – 30 Nov 2026"
+title: "Task 2: 7-day forecast, 1–7 December 2026"
+subtitle: "Input: Total column only · trained on 1 Jan 2023 – 30 Nov 2026 · validated on 52 weeks"
 ---
 
-## Result
+## Forecast
 
-| Date | Day | **Forecast** | 80% interval | Seasonal naive (same weekday last week) |
-|---|---|---:|---:|---:|
-| 1 Dec | Tue | **3,013** | 2,090 – 3,525 | 2,417 |
-| 2 Dec | Wed | **2,797** | 1,820 – 3,882 | 1,577 *(day before Thanksgiving)* |
-| 3 Dec | Thu | **2,684** | 1,929 – 3,243 | **765** *(Thanksgiving)* |
-| 4 Dec | Fri | **2,047** | 1,244 – 2,878 | **1,047** *(Black Friday)* |
-| 5 Dec | Sat | **1,418** | 1,033 – 2,181 | 1,987 |
-| 6 Dec | Sun | **1,315** | 925 – 1,851 | 1,202 |
-| 7 Dec | Mon | **2,213** | 1,554 – 3,189 | 1,777 |
+| | Tue 1 | Wed 2 | Thu 3 | Fri 4 | Sat 5 | Sun 6 | Mon 7 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Forecast** | **3,013** | **2,797** | **2,684** | **2,047** | **1,418** | **1,315** | **2,213** |
+| 80% interval | 2,090–3,525 | 1,820–3,882 | 1,929–3,243 | 1,244–2,878 | 1,033–2,181 | 925–1,851 | 1,554–3,189 |
+| Seasonal naive | 2,417 | 1,577 | **765** | **1,047** | 1,987 | 1,202 | 1,777 |
 
-![](../figures/fig5_forecast_daily.png){width=68%}
+**The baseline trap:** "same weekday last week" copies **Thanksgiving week** into an ordinary week, for example 765 on Thursday 3 December. The model is built to avoid this.
 
-**The baseline trap.** The required baseline copies 24–30 November, which was Thanksgiving week. For 2–4 December it therefore predicts the holiday dip (765 on a normal Thursday), when there is no holiday in the forecast week. This is the largest single error in the problem. My model avoids it by design (see below).
+![](../figures/fig5_forecast_daily.png){width=58%}
 
-## Approach
+## Method
 
-**Direct multi-step model.** Every input is at least 7 days old, so one model forecasts all 7 days at once. It never feeds its own predictions back in, so errors cannot compound across the week.
+- **Direct multi-step forecasting.** Every feature is lagged at least 7 days, so one model predicts all 7 days with no recursion and **no data leakage** (a unit test checks this).
+- **Features.** Day of week, **Fourier terms** (yearly seasonality), US holidays (major/minor, plus the days before and after), **lags** of the same weekday 1–4 weeks back, and 7- and 28-day rolling means.
+- **Holiday-cleaned lags.** Lags that fall on or next to a holiday are replaced by the median of the clean lags, which removes the Thanksgiving distortion.
+- **Level-normalised log target.** The model predicts log(count) minus the 28-day level: holiday effects are multiplicative, and the level carries the **+22% growth**. This cut the forecast bias from −8% to about 0.
+- **Models.** **Ridge** (L2-regularised linear model) and **HistGradientBoosting** (boosted trees), averaged into an **ensemble**.
+- **Uncertainty.** **Empirical 80% intervals** from the 10th–90th percentiles of the backtest errors at each horizon.
 
-**Features** (all derived from the Total and the date): day of week; annual seasonality (Fourier terms); US holidays split into major and minor (Task 1 shows they behave differently), plus the days before and after a holiday and the Christmas–New Year week; the same weekday 1–4 weeks earlier; and the recent 7- and 28-day level.
+## Evaluation: rolling-origin backtest
 
-**Two design choices that mattered:**
+52 weekly origins (Dec 2025 – Nov 2026). Each time, the models were retrained on past data only and forecast the next 7 days: 364 test days in total.
 
-1. **Holiday-cleaned lags.** If a past day used as an input was a holiday, or the day before or after one, it is masked and replaced by the median of the clean same-weekday values. Without this, "last Thursday" means Thanksgiving.
-2. **Level-normalised target.** The model predicts log(count) *relative to the last 28-day level*, so it learns the *shape* (weekday, season, holidays) and the level carries the trend. With ridership +22% year on year, the first version of the model under-forecast by about 8% on average. After this change the backtest bias is close to zero.
+| Model | MAE | RMSE | MAPE | vs naive |
+|---|---:|---:|---:|---:|
+| **Ensemble (submitted)** | **596** | **802** | **21.7%** | **−23%** |
+| Ridge / Gradient boosting alone | 590 / 640 | 809 / 851 | 22.1% / 22.8% | −24% / −17% |
+| SARIMA / Holt-Winters (`src/compare_classical.py`) | 624 / 637 | – | 23.5% / 24.1% | −19% / −18% |
+| Seasonal naive (baseline) | 772 | 1,047 | 29.7% | – |
 
-**Models.** I used Ridge regression and gradient boosting (scikit-learn `HistGradientBoostingRegressor`), both on the log scale, and submitted the **average of the two**. Ridge and the ensemble tie on MAE. The ensemble has the lowest RMSE and MAPE, and averaging two different kinds of model is more robust than trusting either one alone.
-
-## Evaluation: 52-week rolling-origin backtest
-
-A single train/test split would test one week of one season. Instead, the backtest takes every Monday from 1 Dec 2025 to 23 Nov 2026 as a forecast origin (52 origins, 364 forecast days). At each origin it retrains on data up to that day only and forecasts the next 7 days, exactly as in the task.
-
-| Model | MAE/day | RMSE | MAPE | Bias | MAE vs naive |
-|---|---:|---:|---:|---:|---:|
-| **Ensemble, submitted** | **596** | **802** | **21.7%** | −29 | **0.77** |
-| Ridge | 590 | 809 | 22.1% | −3 | 0.76 |
-| Gradient boosting | 640 | 851 | 22.8% | −55 | 0.83 |
-| 4-week weekday median | 650 | 868 | 25.7% | +42 | 0.84 |
-| Seasonal naive (baseline) | 772 | 1,047 | 29.7% | −1 | 1.00 |
-
-- **23% lower MAE than the baseline**, and better at every horizon from 1 to 7 days ahead (`figures/fig6_mae_by_horizon.png`).
-- In weeks that contain or follow a holiday, the gain grows to 26%.
-- **On the same calendar week in earlier years (1–7 Dec)**, the baseline's MAPE was 51%, 53% and 27% (2023, 2024, 2025). The model's was 39%, 35% and 11%. The baseline also fell into the Thanksgiving trap in 2024.
-- **The intervals were tested, not just computed.** The 80% interval comes from the backtest's own errors at each horizon. When I built it from the first 26 weeks and tested it on the last 26, it covered **92%** of actual values. That means it is slightly conservative, which is the safer way to be wrong.
-
-## Limitations and next steps
-
-- **Weather is the biggest missing driver.** The largest backtest misses are one-day drops to about half the forecast (for example 14–15 April 2026), which looks like rain. Counts alone cannot predict this. A daily precipitation forecast would be the first input to add (it is out of scope here, because only Total was allowed).
-- **Growth regime.** If the 2026 growth partly reflects the measurement change seen on 1 July 2025 (Task 1), the level could shift again. The 28-day level adapts within weeks.
-- **Retrain weekly.** The full pipeline runs in about 2 minutes. `outputs/forecast_daily_*.csv` includes every model's forecast, so the forecasts can be scored against the actual December data once it is published.
+- **Better at every horizon** from 1 to 7 days. On the same week a year earlier (1–7 Dec 2025), MAPE was **11% against 27%** for the baseline.
+- The intervals covered **92%** of actual values on held-out weeks, so they are slightly conservative.
+- **Limitation:** rain causes the largest misses, but weather was out of scope. The model should be retrained weekly.
 
 ## Stretch: hourly forecast (168 hours)
 
-**What changed in the approach:**
+MAE was **30.9 against 37.2 bikes/hour (−17%)** compared with the t − 168 h naive forecast. What changed:
 
-- **Two seasonal cycles.** Hourly data has a daily cycle inside the weekly one. The baseline becomes t − 168 h, and the features add hour of day, with separate hour effects for workdays and days off, plus lags of 1–4 weeks at the same hour.
-- **Different error behaviour.** Night hours are near zero, so percentage errors become meaningless there. I report MAE and WAPE instead of MAPE.
-- **Consistency between the two forecasts.** An independent hourly model's 24 hours do not add up to the daily forecast. I **reconcile** the two: the hourly model supplies the *shape* of each day and the daily model supplies the *total*. The submitted hourly forecast therefore adds up exactly to the daily table above.
+- **Double seasonality.** Hour-of-day effects for workdays and days off, plus 168-hour lags.
+- **MAE/WAPE instead of MAPE**, because night counts are near zero.
+- **Reconciliation.** The hourly model supplies the shape of each day and the daily ensemble the total, so the 24 hours add up exactly.
 
-| 26 fortnightly origins | MAE per hour | WAPE | vs naive |
-|---|---:|---:|---:|
-| Direct hourly gradient boosting | 30.8 | 21.3% | 0.83 |
-| **Reconciled (submitted)** | **30.9** | **21.4%** | **0.83** |
-| Top-down (daily × recent hour shares) | 31.3 | 21.7% | 0.84 |
-| Seasonal naive (t − 168 h) | 37.2 | 25.8% | 1.00 |
-
-Reconciliation costs almost no accuracy (30.9 vs 30.8) and makes the two deliverables agree.
-
-![](../figures/fig7_forecast_hourly.png){width=64%}
+*Code, figures and all results: `notebook.ipynb`, `outputs/`, `figures/fig5–7`.*

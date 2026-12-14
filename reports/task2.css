@@ -11,3 +11,4 @@ th { background: #f4f6f9; }
 img { display:block; margin: 4px auto; }
 figure { margin: 4px 0; } figcaption { display:none; }
 table { break-inside: avoid; } td:first-child, th:first-child { white-space: nowrap; }
+h2 { break-after: avoid; } h2 + table { break-before: avoid; }
