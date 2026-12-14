@@ -1,0 +1,5 @@
+model,MAE,RMSE,WAPE_%,MAE vs naive
+Direct hourly GB,30.774,53.95,21.342,0.826
+Reconciled (direct shape x daily total),30.923,54.14,21.445,0.83
+Top-down (daily ensemble x hour shares),31.289,54.69,21.699,0.84
+Seasonal naive (t-168h),37.239,64.171,25.825,1.0

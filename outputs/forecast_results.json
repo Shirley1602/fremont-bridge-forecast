@@ -1,0 +1,349 @@
+{
+  "backtest_origins": [
+    "2025-12-01",
+    "2026-11-23",
+    52
+  ],
+  "daily_summary": [
+    {
+      "model": "Ridge (log)",
+      "MAE": 589.762,
+      "RMSE": 808.783,
+      "MAPE_%": 22.137,
+      "Bias": -3.263,
+      "MAE vs naive": 0.764
+    },
+    {
+      "model": "Ensemble (Ridge + GB)",
+      "MAE": 595.51,
+      "RMSE": 801.959,
+      "MAPE_%": 21.737,
+      "Bias": -29.143,
+      "MAE vs naive": 0.771
+    },
+    {
+      "model": "Gradient boosting (log)",
+      "MAE": 639.942,
+      "RMSE": 851.024,
+      "MAPE_%": 22.838,
+      "Bias": -55.023,
+      "MAE vs naive": 0.829
+    },
+    {
+      "model": "Median of last 4 same weekdays",
+      "MAE": 650.355,
+      "RMSE": 868.117,
+      "MAPE_%": 25.699,
+      "Bias": 42.056,
+      "MAE vs naive": 0.842
+    },
+    {
+      "model": "Seasonal naive (t-7)",
+      "MAE": 772.041,
+      "RMSE": 1047.44,
+      "MAPE_%": 29.731,
+      "Bias": -0.86,
+      "MAE vs naive": 1.0
+    }
+  ],
+  "daily_summary_no_holiday_weeks": [
+    {
+      "model": "Ridge (log)",
+      "MAE": 551.233,
+      "RMSE": 743.593,
+      "MAPE_%": 20.149,
+      "Bias": 44.279,
+      "MAE vs naive": 0.752
+    },
+    {
+      "model": "Ensemble (Ridge + GB)",
+      "MAE": 580.827,
+      "RMSE": 763.003,
+      "MAPE_%": 20.696,
+      "Bias": -0.553,
+      "MAE vs naive": 0.793
+    },
+    {
+      "model": "Median of last 4 same weekdays",
+      "MAE": 626.935,
+      "RMSE": 828.484,
+      "MAPE_%": 21.565,
+      "Bias": -28.329,
+      "MAE vs naive": 0.855
+    },
+    {
+      "model": "Gradient boosting (log)",
+      "MAE": 644.364,
+      "RMSE": 836.722,
+      "MAPE_%": 22.213,
+      "Bias": -45.384,
+      "MAE vs naive": 0.879
+    },
+    {
+      "model": "Seasonal naive (t-7)",
+      "MAE": 732.894,
+      "RMSE": 980.852,
+      "MAPE_%": 25.733,
+      "Bias": -20.406,
+      "MAE vs naive": 1.0
+    }
+  ],
+  "daily_summary_holiday_weeks": [
+    {
+      "model": "Ensemble (Ridge + GB)",
+      "MAE": 617.185,
+      "RMSE": 856.233,
+      "MAPE_%": 23.273,
+      "Bias": -71.348,
+      "MAE vs naive": 0.744
+    },
+    {
+      "model": "Gradient boosting (log)",
+      "MAE": 633.414,
+      "RMSE": 871.709,
+      "MAPE_%": 23.761,
+      "Bias": -69.252,
+      "MAE vs naive": 0.763
+    },
+    {
+      "model": "Ridge (log)",
+      "MAE": 646.638,
+      "RMSE": 896.392,
+      "MAPE_%": 25.071,
+      "Bias": -73.443,
+      "MAE vs naive": 0.779
+    },
+    {
+      "model": "Median of last 4 same weekdays",
+      "MAE": 684.927,
+      "RMSE": 923.52,
+      "MAPE_%": 31.8,
+      "Bias": 145.958,
+      "MAE vs naive": 0.825
+    },
+    {
+      "model": "Seasonal naive (t-7)",
+      "MAE": 829.83,
+      "RMSE": 1138.642,
+      "MAPE_%": 35.632,
+      "Bias": 27.993,
+      "MAE vs naive": 1.0
+    }
+  ],
+  "n_holiday_weeks": 21,
+  "mae_by_horizon": {
+    "Ensemble (Ridge + GB)": {
+      "1": 617.0,
+      "2": 713.0,
+      "3": 612.0,
+      "4": 708.0,
+      "5": 495.0,
+      "6": 473.0,
+      "7": 550.0
+    },
+    "Seasonal naive (t-7)": {
+      "1": 885.0,
+      "2": 921.0,
+      "3": 807.0,
+      "4": 828.0,
+      "5": 577.0,
+      "6": 540.0,
+      "7": 847.0
+    }
+  },
+  "best_model": "Ensemble (Ridge + GB)",
+  "dec_week_analogues": [
+    {
+      "year": 2023,
+      "model": "Seasonal naive (t-7)",
+      "MAPE_%": 50.9,
+      "MAE": 548
+    },
+    {
+      "year": 2023,
+      "model": "Ensemble (Ridge + GB)",
+      "MAPE_%": 39.2,
+      "MAE": 423
+    },
+    {
+      "year": 2024,
+      "model": "Seasonal naive (t-7)",
+      "MAPE_%": 53.2,
+      "MAE": 887
+    },
+    {
+      "year": 2024,
+      "model": "Ensemble (Ridge + GB)",
+      "MAPE_%": 34.9,
+      "MAE": 613
+    },
+    {
+      "year": 2025,
+      "model": "Seasonal naive (t-7)",
+      "MAPE_%": 27.1,
+      "MAE": 534
+    },
+    {
+      "year": 2025,
+      "model": "Ensemble (Ridge + GB)",
+      "MAPE_%": 11.1,
+      "MAE": 221
+    }
+  ],
+  "interval_80_coverage_out_of_sample": 0.918,
+  "residual_log_skew": -0.14,
+  "share_big_misses_overforecast": 0.57,
+  "forecast_daily": [
+    {
+      "date": "2026-12-01",
+      "weekday": "Tuesday",
+      "Seasonal naive (t-7)": 2417,
+      "Median of last 4 same weekdays": 3453,
+      "Ridge (log)": 3047,
+      "Gradient boosting (log)": 2979,
+      "Ensemble (Ridge + GB)": 3013,
+      "final_forecast": 3013,
+      "p10": 2090,
+      "p90": 3525,
+      "baseline_source_date": "2026-11-24",
+      "baseline_source_is_holiday": false
+    },
+    {
+      "date": "2026-12-02",
+      "weekday": "Wednesday",
+      "Seasonal naive (t-7)": 1577,
+      "Median of last 4 same weekdays": 3607,
+      "Ridge (log)": 3137,
+      "Gradient boosting (log)": 2456,
+      "Ensemble (Ridge + GB)": 2797,
+      "final_forecast": 2797,
+      "p10": 1820,
+      "p90": 3882,
+      "baseline_source_date": "2026-11-25",
+      "baseline_source_is_holiday": false
+    },
+    {
+      "date": "2026-12-03",
+      "weekday": "Thursday",
+      "Seasonal naive (t-7)": 765,
+      "Median of last 4 same weekdays": 3834,
+      "Ridge (log)": 3006,
+      "Gradient boosting (log)": 2361,
+      "Ensemble (Ridge + GB)": 2684,
+      "final_forecast": 2684,
+      "p10": 1929,
+      "p90": 3243,
+      "baseline_source_date": "2026-11-26",
+      "baseline_source_is_holiday": true
+    },
+    {
+      "date": "2026-12-04",
+      "weekday": "Friday",
+      "Seasonal naive (t-7)": 1047,
+      "Median of last 4 same weekdays": 2485,
+      "Ridge (log)": 2185,
+      "Gradient boosting (log)": 1908,
+      "Ensemble (Ridge + GB)": 2047,
+      "final_forecast": 2047,
+      "p10": 1244,
+      "p90": 2878,
+      "baseline_source_date": "2026-11-27",
+      "baseline_source_is_holiday": true
+    },
+    {
+      "date": "2026-12-05",
+      "weekday": "Saturday",
+      "Seasonal naive (t-7)": 1987,
+      "Median of last 4 same weekdays": 2059,
+      "Ridge (log)": 1644,
+      "Gradient boosting (log)": 1193,
+      "Ensemble (Ridge + GB)": 1418,
+      "final_forecast": 1418,
+      "p10": 1033,
+      "p90": 2181,
+      "baseline_source_date": "2026-11-28",
+      "baseline_source_is_holiday": false
+    },
+    {
+      "date": "2026-12-06",
+      "weekday": "Sunday",
+      "Seasonal naive (t-7)": 1202,
+      "Median of last 4 same weekdays": 1567,
+      "Ridge (log)": 1336,
+      "Gradient boosting (log)": 1294,
+      "Ensemble (Ridge + GB)": 1315,
+      "final_forecast": 1315,
+      "p10": 925,
+      "p90": 1851,
+      "baseline_source_date": "2026-11-29",
+      "baseline_source_is_holiday": false
+    },
+    {
+      "date": "2026-12-07",
+      "weekday": "Monday",
+      "Seasonal naive (t-7)": 1777,
+      "Median of last 4 same weekdays": 2715,
+      "Ridge (log)": 2116,
+      "Gradient boosting (log)": 2309,
+      "Ensemble (Ridge + GB)": 2213,
+      "final_forecast": 2213,
+      "p10": 1554,
+      "p90": 3189,
+      "baseline_source_date": "2026-11-30",
+      "baseline_source_is_holiday": false
+    }
+  ],
+  "ridge_top_coefs": {
+    "sin1": 0.099,
+    "dow_6": -0.095,
+    "dow_5": -0.065,
+    "xmas_week": -0.062,
+    "dow_1": 0.059,
+    "med4w": 0.055,
+    "major_holiday": -0.053,
+    "dow_2": 0.051,
+    "dow_3": 0.046,
+    "holiday": -0.042
+  },
+  "hourly_summary": [
+    {
+      "model": "Direct hourly GB",
+      "MAE": 30.774,
+      "RMSE": 53.95,
+      "WAPE_%": 21.342,
+      "MAE vs naive": 0.826
+    },
+    {
+      "model": "Reconciled (direct shape x daily total)",
+      "MAE": 30.923,
+      "RMSE": 54.14,
+      "WAPE_%": 21.445,
+      "MAE vs naive": 0.83
+    },
+    {
+      "model": "Top-down (daily ensemble x hour shares)",
+      "MAE": 31.289,
+      "RMSE": 54.69,
+      "WAPE_%": 21.699,
+      "MAE vs naive": 0.84
+    },
+    {
+      "model": "Seasonal naive (t-168h)",
+      "MAE": 37.239,
+      "RMSE": 64.171,
+      "WAPE_%": 25.825,
+      "MAE vs naive": 1.0
+    }
+  ],
+  "hourly_origins": 26,
+  "hourly_best": "Reconciled (direct shape x daily total)",
+  "hourly_daily_sums": {
+    "2026-12-01": 3014,
+    "2026-12-02": 2798,
+    "2026-12-03": 2685,
+    "2026-12-04": 2048,
+    "2026-12-05": 1417,
+    "2026-12-06": 1316,
+    "2026-12-07": 2213
+  }
+}
