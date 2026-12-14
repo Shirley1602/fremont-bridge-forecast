@@ -8,7 +8,9 @@ Data Science intern task: explore hourly bicycle counts from Seattle's Fremont B
 | Task 2: forecast technical report (2 pages) | [`reports/task2_forecast.pdf`](reports/task2_forecast.pdf) · [Markdown](reports/task2_forecast.md) |
 | Daily forecast, 1–7 Dec 2026 | [`outputs/forecast_daily_2026-12-01_to_07.csv`](outputs/forecast_daily_2026-12-01_to_07.csv) |
 | Hourly forecast (stretch) | [`outputs/forecast_hourly_2026-12-01_to_07.csv`](outputs/forecast_hourly_2026-12-01_to_07.csv) |
-| Code | [`src/`](src) · entry point [`run_all.py`](run_all.py) |
+| **Interactive dashboard** | **[shirley1602.github.io/fremont-bridge-forecast](https://shirley1602.github.io/fremont-bridge-forecast/)** (source: [`docs/index.html`](docs/index.html)) |
+| Notebook walkthrough | [`notebook.ipynb`](notebook.ipynb): the whole story with outputs, readable on GitHub |
+| Code | [`src/`](src) · entry point [`run_all.py`](run_all.py) · tests in [`tests/`](tests) |
 
 ## Headline results
 
@@ -38,6 +40,7 @@ Data Science intern task: explore hourly bicycle counts from Seattle's Fremont B
 ```bash
 pip install -r requirements.txt
 python run_all.py --csv data/fremont_bridge.csv      # ~2 min; add --no-hourly for ~35 s
+python -m pytest -q                                  # 7 tests for the data-cleaning rules
 ./reports/build_pdf.sh                               # optional: rebuild PDFs (pandoc + Chrome)
 ```
 
@@ -61,7 +64,10 @@ raw CSV ──► data.py   parse (commas), hourly grid, repair, detect outages/
 
 ```
 data/         fremont_bridge.csv (raw export)
-src/          data.py · eda.py · forecast.py · plotstyle.py
+src/          data.py · eda.py · forecast.py · dashboard.py · plotstyle.py
+tests/        unit tests for cleaning rules and leakage
+docs/         interactive dashboard (GitHub Pages)
+notebook.ipynb  step-by-step walkthrough
 figures/      all charts used in the reports
 outputs/      cleaned data, backtests, metrics, forecasts (CSV/JSON)
 reports/      Task 1 and Task 2 reports (Markdown + PDF)
@@ -69,3 +75,22 @@ run_all.py    one command reproduces everything
 ```
 
 All randomness is seeded (`random_state=0`), so results reproduce exactly.
+
+## Tests
+
+`tests/test_data.py` checks each cleaning rule on synthetic data:
+- comma-formatted counts are parsed
+- a long daytime run of zeros is treated as an outage, while short night-time zeros are kept
+- a copied day is detected and replaced
+- short gaps are interpolated and long gaps get the weekly profile
+- Total is repaired from the sidewalks
+- the forecast features never use information from less than 7 days before the target, so there is **no data leakage**
+
+## How AI was used, and what I verified
+
+I used an AI coding assistant to write code and drafts quickly. I treated its output as a draft to be checked, not as the answer:
+
+- **Data was checked against the raw file.** The outage, the copied day and the sidewalk break were each confirmed directly in the raw CSV (see `notebook.ipynb`, section 2). A finding that didn't hold up (comma-formatted values thought to be inside the window, when all four are in 2019) was corrected in the report.
+- **Model choices were tested, not assumed.** Every design change (holiday-cleaned lags, level-normalised target) was kept only if it improved the 52-week backtest. The first model version under-forecast by about 8% because of the 2026 growth, and that bias was found and fixed.
+- **Claims are traceable.** Every number in the reports is produced by the code in `outputs/eda_stats.json` or `outputs/forecast_results.json`. Leakage is checked by a unit test.
+- **Uncertainty is stated honestly.** The World Cup effect is an association, the 2025 sidewalk break is a hypothesis to confirm with Seattle DOT, and the intervals are slightly conservative.

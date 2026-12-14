@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 import data  # noqa: E402
 import eda  # noqa: E402
 import forecast  # noqa: E402
+import dashboard  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -28,3 +29,5 @@ if __name__ == "__main__":
     print(f"EDA done ({time.time()-t:.0f}s)")
     r = forecast.run(h, d, "figures", "outputs", do_hourly=not a.no_hourly)
     print(f"Forecast done ({time.time()-t:.0f}s). Best daily model: {r['best_model']}")
+    if not a.no_hourly:
+        dashboard.build()  # docs/index.html (needs the hourly outputs)
